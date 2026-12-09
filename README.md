@@ -172,11 +172,11 @@ An [EsaSim](https://esacode.com/) project of the workspace Gianluca De Novi's wo
 - [3 · Learn the circuit](blueprints/3-learn-the-circuit.json) · 11 blocks · version 7
 - [4 · Test the circuit](blueprints/4-test-the-circuit.json) · 9 blocks · version 9
 - [5 · Playground](blueprints/5-playground.json) · 7 blocks · version 3
-- [6 · Export the policy](blueprints/6-export-the-policy.json) · 2 blocks · version 1
+- [6 · Export the policy](blueprints/6-export-the-policy.json) · 2 blocks · version 2
 
 ### Workspace blocks it uses
 
-- [Humanoid](blocks/ws-humanoid-g1) · version 14
+- [Humanoid](blocks/ws-humanoid-g1) · version 15
 
 ### Assets
 

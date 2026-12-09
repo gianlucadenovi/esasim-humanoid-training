@@ -5,8 +5,8 @@
     },
     "name": "6 · Export the policy",
     "description": "The newest policies of the robot chosen, ready for a real robot: ONNX and TorchScript (raw observation in, joint targets out) and a JSON of their inputs and outputs. Any CPU, in seconds.",
-    "published_version": 1,
-    "updated": "2026-12-09 04:06:43",
+    "published_version": 2,
+    "updated": "2026-12-09 04:10:20",
     "graph": {
         "nodes": [
             {
@@ -21,16 +21,17 @@
             },
             {
                 "id": "export",
-                "type": "ws-humanoid-g1",
+                "type": "x-policy-export",
                 "x": 40,
                 "y": 100,
                 "params": {
-                    "mode": "Export for a real robot",
-                    "robot": "Unitree G1",
-                    "accelerator": "CPU",
-                    "policy_file": ""
+                    "file": "humanoid_walk_circuit_20261113_0142_70.pt",
+                    "name": "g1-walk-circuit",
+                    "formats": "ONNX and TorchScript",
+                    "activation": "Auto",
+                    "opset": 17
                 },
-                "title": "Export for a real robot"
+                "title": "Policy export"
             }
         ],
         "edges": [

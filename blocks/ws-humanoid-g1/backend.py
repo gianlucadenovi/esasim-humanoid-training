@@ -1,5 +1,5 @@
 # ── EsaSim block ──────────────────────────────────────────────────────
-# Humanoid (ws-humanoid-g1) · version 14 · worker block, Python: def run(ctx)
+# Humanoid (ws-humanoid-g1) · version 15 · worker block, Python: def run(ctx)
 # A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall; its policies export
 # Workspace: Gianluca De Novi's workspace · Author: Gianluca De Novi
 # Saved: 2026-12-09
@@ -1798,6 +1798,10 @@ def export_policy(ctx, pt_path, name):
 
         m = Deploy().eval()
         ex = torch.zeros(1, obs_dim)
+        import warnings
+        warnings.filterwarnings("ignore", category=FutureWarning)
+        warnings.filterwarnings("ignore", category=DeprecationWarning)
+        warnings.filterwarnings("ignore", message=".*jit.*")
         base = os.path.splitext(name)[0]
         written = []
         with torch.no_grad():
