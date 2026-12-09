@@ -63,6 +63,13 @@
             "in": "repo"
         },
         {
+            "path": "robots/unitree_g1.xml",
+            "size": 15630,
+            "sha256": "15c034a3f52c427c19a558d88cb2ef8ccaeccc1175d079203964d448589eb42c",
+            "zip": "assets/robots/unitree_g1.xml",
+            "in": "repo"
+        },
+        {
             "path": "textures/esacode-logo.png",
             "size": 25614,
             "sha256": "5165bee68f3a011323761eb87cfae64a9f5076c092c6f27f2627a1a1820c1091",
@@ -70,5 +77,5 @@
             "in": "repo"
         }
     ],
-    "saved": "2026-11-19T01:10:26+00:00"
+    "saved": "2026-12-09T04:16:25+00:00"
 }

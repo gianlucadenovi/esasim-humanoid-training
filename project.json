@@ -44,8 +44,8 @@
         {
             "name": "6 · Export the policy",
             "file": "blueprints/6-export-the-policy.json",
-            "published_version": 2,
-            "nodes": 2
+            "published_version": 3,
+            "nodes": 3
         }
     ],
     "blocks": [

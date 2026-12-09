@@ -172,7 +172,7 @@ An [EsaSim](https://esacode.com/) project of the workspace Gianluca De Novi's wo
 - [3 · Learn the circuit](blueprints/3-learn-the-circuit.json) · 11 blocks · version 7
 - [4 · Test the circuit](blueprints/4-test-the-circuit.json) · 9 blocks · version 9
 - [5 · Playground](blueprints/5-playground.json) · 7 blocks · version 3
-- [6 · Export the policy](blueprints/6-export-the-policy.json) · 2 blocks · version 2
+- [6 · Export the policy](blueprints/6-export-the-policy.json) · 3 blocks · version 3
 
 ### Workspace blocks it uses
 
@@ -190,6 +190,7 @@ The files the project's views draw with (3D models, textures, sounds), in [asset
 - [models/g1.glb](assets/models/g1.glb) · 5.8 MB
 - [models/robot-apollo.json](assets/models/robot-apollo.json) · 2.1 MB
 - [models/robot-h1.json](assets/models/robot-h1.json) · 1.1 MB
+- [robots/unitree_g1.xml](assets/robots/unitree_g1.xml) · 15 KB
 - [textures/esacode-logo.png](assets/textures/esacode-logo.png) · 25 KB
 
 Keys pasted in blocks (secret settings) are not saved here, nor are the team and the results of runs.

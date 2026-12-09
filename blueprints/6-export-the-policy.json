@@ -5,19 +5,29 @@
     },
     "name": "6 · Export the policy",
     "description": "The newest policies of the robot chosen, ready for a real robot: ONNX and TorchScript (raw observation in, joint targets out) and a JSON of their inputs and outputs. Any CPU, in seconds.",
-    "published_version": 2,
-    "updated": "2026-12-09 04:10:20",
+    "published_version": 3,
+    "updated": "2026-12-09 04:16:13",
     "graph": {
         "nodes": [
             {
                 "id": "policy",
                 "type": "project-assets",
                 "x": -380,
-                "y": 120,
+                "y": 60,
                 "params": {
                     "files": "assets/humanoid-policy/*.pt"
                 },
                 "title": "Policies: humanoid-policy (made by flows 1 to 3)"
+            },
+            {
+                "id": "robot",
+                "type": "project-assets",
+                "x": -380,
+                "y": 260,
+                "params": {
+                    "files": "assets/robots/unitree_g1.xml"
+                },
+                "title": "Robot model: Unitree G1"
             },
             {
                 "id": "export",
@@ -26,7 +36,7 @@
                 "y": 100,
                 "params": {
                     "file": "humanoid_walk_circuit_20261113_0142_70.pt",
-                    "name": "g1-walk-circuit",
+                    "name": "unitree-g1-walk",
                     "formats": "ONNX and TorchScript",
                     "activation": "Auto",
                     "opset": 17
@@ -44,6 +54,17 @@
                 "to": {
                     "node": "export",
                     "port": "policy"
+                }
+            },
+            {
+                "id": "robot.files>export.robot",
+                "from": {
+                    "node": "robot",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "export",
+                    "port": "robot"
                 }
             }
         ],
