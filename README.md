@@ -168,14 +168,14 @@ An [EsaSim](https://esacode.com/) project of the workspace Gianluca De Novi's wo
 ### Blueprints in this repository
 
 - [1 · Learn to stand up](blueprints/1-learn-to-stand-up.json) · 10 blocks · version 3
-- [2 · Learn to walk](blueprints/2-learn-to-walk.json) · 9 blocks · version 8
+- [2 · Learn to walk](blueprints/2-learn-to-walk.json) · 9 blocks · version 9
 - [3 · Learn the circuit](blueprints/3-learn-the-circuit.json) · 11 blocks · version 7
 - [4 · Test the circuit](blueprints/4-test-the-circuit.json) · 9 blocks · version 9
 - [5 · Playground](blueprints/5-playground.json) · 7 blocks · version 3
 
 ### Workspace blocks it uses
 
-- [Humanoid](blocks/ws-humanoid-g1) · version 11
+- [Humanoid](blocks/ws-humanoid-g1) · version 12
 
 ### Assets
 

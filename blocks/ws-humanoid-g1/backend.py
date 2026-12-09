@@ -1,8 +1,8 @@
 # ── EsaSim block ──────────────────────────────────────────────────────
-# Humanoid (ws-humanoid-g1) · version 11 · machine block, Python: def run(ctx)
+# Humanoid (ws-humanoid-g1) · version 12 · worker block, Python: def run(ctx)
 # A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall
 # Workspace: Gianluca De Novi's workspace · Author: Gianluca De Novi
-# Saved: 2026-11-13
+# Saved: 2026-12-09
 #
 # Inputs   ctx.inputs["id"] is a list of files: .path .name .size .read_text() .read_json()
 #   policy      Files (pt)                Policy · several · optional · Policies (.pt), walking and stand-up, of any robot: each run uses only those of the robot chosen (Walk: the newest of each kind)
@@ -26,7 +26,7 @@
 #   heading     number    Heading (degrees) = 0
 #   policy_file text      Walking policy = ""
 #   after_fall  select    After a fall = "Get up on its own" of Get up on its own | Put back on its feet
-# Runs on  Any machine, NVIDIA GPU. Return a dict to fill the "result" output.
+# Runs on  Any worker, NVIDIA GPU. Return a dict to fill the "result" output.
 # Packages torch, mujoco>=3.3, mujoco-warp, warp-lang (installed by the worker with pip when missing)
 # EsaSim rewrites these lines from the block's definition each time it is saved: change the definition, not them.
 # ── end of EsaSim block header ────────────────────────────────────────
@@ -1760,6 +1760,94 @@ def policy_stamp(path, name):
     return os.path.getmtime(path)
 
 
+def export_policy(ctx, pt_path, name):
+    """The policy for a real robot, with neither EsaSim nor the training code: ONNX (.onnx) and TorchScript (.torchscript),
+    and what goes in and out (.json). In: the observation, raw, as this block builds it (obs_dim numbers); inside: the
+    input scaling learned in training, the actor network, the action limits; out: the joint position targets in radians,
+    one per actuator in the order of the robot's model, to send to its joint position loops 1/ctrl_dt times a second."""
+    import json
+    import os
+    import torch
+    import torch.nn as nn
+    try:
+        st = torch.load(pt_path, map_location="cpu", weights_only=False)
+        sd = {k[len("actor."):]: v.float() for k, v in st["ac"].items() if k.startswith("actor.")}
+        idx = sorted({int(k.split(".")[0]) for k in sd})
+        obs_dim = int(sd["%d.weight" % idx[0]].shape[1])
+        act_dim = int(sd["%d.weight" % idx[-1]].shape[0])
+        actor = mlp(nn, obs_dim, [int(sd["%d.weight" % i].shape[0]) for i in idx[:-1]], act_dim)
+        actor.load_state_dict(sd)
+        on = st["obs_norm"]
+        mean = on["mean"].float().flatten()[:obs_dim]
+        std = on["var"].float().flatten()[:obs_dim].sqrt() + 1e-2
+        default = st["default"].float().flatten()[:act_dim]
+        scale = float(st.get("action_scale") or ACTION_SCALE)
+
+        class Deploy(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.actor = actor
+                self.register_buffer("mean", mean.clone())
+                self.register_buffer("std", std.clone())
+                self.register_buffer("default", default.clone())
+                self.scale = scale
+
+            def forward(self, obs):
+                x = ((obs - self.mean) / self.std).clamp(-5.0, 5.0)
+                return self.default + self.actor(x).clamp(-5.0, 5.0) * self.scale
+
+        m = Deploy().eval()
+        ex = torch.zeros(1, obs_dim)
+        base = os.path.splitext(name)[0]
+        written = []
+        with torch.no_grad():
+            ref = m(ex)
+            ts = torch.jit.trace(m, ex)
+            if float((ts(ex) - ref).abs().max()) > 1e-5:
+                raise RuntimeError("the TorchScript copy does not give the same joint targets")
+            ts.save(ctx.output("policy", base + ".torchscript"))
+            written.append(base + ".torchscript")
+            kw = dict(input_names=["obs"], output_names=["joint_targets"], opset_version=17,
+                      dynamic_axes={"obs": {0: "batch"}, "joint_targets": {0: "batch"}})
+            try:
+                try:
+                    torch.onnx.export(m, ex, ctx.output("policy", base + ".onnx"), dynamo=False, **kw)
+                except TypeError:          # (a PyTorch older than 2.5: no dynamo argument)
+                    torch.onnx.export(m, ex, ctx.output("policy", base + ".onnx"), **kw)
+                written.append(base + ".onnx")
+            except Exception as e:     # noqa: BLE001
+                ctx.log("ONNX export skipped: %s" % e)
+        # what goes in and out, for whoever wires it to a robot
+        rid = st.get("robot") or "g1"
+        try:
+            import mujoco
+            mm = mujoco.MjModel.from_xml_string(ROBOTS[rid]["xml"]())
+            joints = [mm.actuator(i).name for i in range(mm.nu)][:act_dim]
+        except Exception:     # noqa: BLE001
+            joints = ["joint_%d" % i for i in range(act_dim)]
+        layout = [["base_linear_velocity (m/s, pelvis frame, from the IMU/state estimate)", 3], ["base_angular_velocity (rad/s, pelvis gyro)", 3],
+                  ["gravity_direction (unit vector in the pelvis frame)", 3], ["command (forward m/s, sideways m/s, turn rad/s)", 3],
+                  ["joint_positions minus default_pose (rad)", act_dim], ["joint_velocities (rad/s)", act_dim],
+                  ["last_action = (previous joint_targets - default_pose) / action_scale", act_dim],
+                  ["gait_clock: cos(phase_left), cos(phase_right), sin(phase_left), sin(phase_right)", 4]]
+        used = sum(x[1] for x in layout)
+        if obs_dim > used:
+            layout.append(["height_map (m): ground height minus the robot's, 13 points from 0.3 m behind to 1.5 m ahead x 5 from 0.3 m left to 0.3 m right", obs_dim - used])
+        info = {"format": "esasim.humanoid-policy-export/1", "source": name, "robot": ROBOTS[rid]["name"], "task": st.get("task") or TASK,
+                "ground": st.get("terrain") or "flat", "score_pct": round(float(st.get("score") or 0), 1), "steps_of_experience": int(st.get("steps") or 0),
+                "control_hz": round(1.0 / float(st.get("ctrl_dt") or CTRL_DT), 3), "files": written,
+                "input": {"name": "obs", "shape": ["batch", obs_dim], "layout": [{"what": a, "size": b} for a, b in layout]},
+                "output": {"name": "joint_targets", "shape": ["batch", act_dim], "unit": "rad", "joints": joints},
+                "default_pose": [round(float(x), 5) for x in default], "action_scale": scale,
+                "notes": "The input scaling and the action limits are inside the model: feed the raw observation, send the targets to the joint position loops."}
+        with open(ctx.output("policy", base + ".json"), "w", encoding="utf-8") as f:
+            json.dump(info, f, indent=1)
+        written.append(base + ".json")
+        ctx.log("Exported for a real robot: %s (%d inputs, %d joint targets at %.0f Hz)." % (", ".join(written), obs_dim, act_dim, info["control_hz"]))
+    except Exception as e:     # noqa: BLE001
+        ctx.log("Export for a real robot skipped: %s" % e)
+
+
 def find_policies(ctx, task, terrain, checkpoint):
     """The policies a training can carry on from: those wired in (the dataset), and those that stopped runs left on this
     machine (the checkpoint in their task folder, next to this one). Those that learned this ground come first, then the
@@ -1963,6 +2051,7 @@ def learn_run(ctx):
         save("final")
     name = "humanoid_%swalk_%s%s_%02d.pt" % ("" if ROBOT == "g1" else ROBOT + "_", "circuit_" if terrain == "circuit" else "", time.strftime("%Y%m%d_%H%M"), int(round(max(0.0, best, score()))))
     shutil.copyfile(out_path, ctx.output("policy", name))
+    export_policy(ctx, out_path, name)
     ctx.log("Policy written: %s (walk score %.0f%%: how well it keeps the asked speed, times the share of runs it does not fall)." % (name, max(0.0, best, score())))
     ctx.log("Done (%s): %d iterations, %.0f million steps in %.1f minutes." % ({"time": "time is up", "asked": "finished on request"}[stop_reason], it, steps_done / 1e6, (time.time() - t_start) / 60))
     return {"walk_score": round(max(0.0, best, score()), 1), "steps_m": round(steps_done / 1e6, 1)}
@@ -2115,6 +2204,7 @@ def stand_run(ctx):
     final = max(0.0, best, score())
     name = "humanoid_%sstandup_%s_%02d.pt" % ("" if ROBOT == "g1" else ROBOT + "_",time.strftime("%Y%m%d_%H%M"), int(round(final)))
     shutil.copyfile(out_path, ctx.output("policy", name))
+    export_policy(ctx, out_path, name)
     ctx.log("Policy written: %s (stand-up score %.0f%%: the share of falls it gets up from and stays up, less while it still needs help; help now %.0f%% of its weight)." % (name, final, 100 * env.assist))
     ctx.log("Done (%s): %d iterations, %.0f million steps in %.1f minutes." % ({"time": "time is up", "asked": "finished on request"}[stop_reason], it, steps_done / 1e6, (time.time() - t_start) / 60))
     return {"stand_score": round(final, 1), "help_pct": round(100 * env.assist, 1), "steps_m": round(steps_done / 1e6, 1)}

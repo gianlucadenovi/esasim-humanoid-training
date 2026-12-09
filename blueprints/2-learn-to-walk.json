@@ -5,8 +5,8 @@
     },
     "name": "2 · Learn to walk",
     "description": "Thousands of G1 humanoids at once on the GPU learn to walk straight at the speed asked, pushed now and then; one attempt is replayed in 3D every 20 s. The policy goes to the humanoid-policy dataset.",
-    "published_version": 8,
-    "updated": "2026-11-18 23:37:05",
+    "published_version": 9,
+    "updated": "2026-12-09 03:55:46",
     "graph": {
         "nodes": [
             {
@@ -20,7 +20,7 @@
                     "accelerator": "NVIDIA GPU",
                     "terrain": "Flat floor",
                     "robots": 4096,
-                    "minutes": 90,
+                    "minutes": 20,
                     "max_speed": 1,
                     "push": 1.5,
                     "replay_every": 20,

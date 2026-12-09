@@ -20,7 +20,7 @@
         {
             "name": "2 · Learn to walk",
             "file": "blueprints/2-learn-to-walk.json",
-            "published_version": 8,
+            "published_version": 9,
             "nodes": 9
         },
         {
@@ -45,7 +45,7 @@
     "blocks": [
         {
             "id": "ws-humanoid-g1",
-            "version": 11,
+            "version": 12,
             "name": "Humanoid"
         }
     ]
