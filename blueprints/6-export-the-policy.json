@@ -1,0 +1,54 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 214
+    },
+    "name": "6 · Export the policy",
+    "description": "The newest policies of the robot chosen, ready for a real robot: ONNX and TorchScript (raw observation in, joint targets out) and a JSON of their inputs and outputs. Any CPU, in seconds.",
+    "published_version": 1,
+    "updated": "2026-12-09 04:06:43",
+    "graph": {
+        "nodes": [
+            {
+                "id": "policy",
+                "type": "project-assets",
+                "x": -380,
+                "y": 120,
+                "params": {
+                    "files": "assets/humanoid-policy/*.pt"
+                },
+                "title": "Policies: humanoid-policy (made by flows 1 to 3)"
+            },
+            {
+                "id": "export",
+                "type": "ws-humanoid-g1",
+                "x": 40,
+                "y": 100,
+                "params": {
+                    "mode": "Export for a real robot",
+                    "robot": "Unitree G1",
+                    "accelerator": "CPU",
+                    "policy_file": ""
+                },
+                "title": "Export for a real robot"
+            }
+        ],
+        "edges": [
+            {
+                "id": "policy.files>export.policy",
+                "from": {
+                    "node": "policy",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "export",
+                    "port": "policy"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": []
+        }
+    }
+}

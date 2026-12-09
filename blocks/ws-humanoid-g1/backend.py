@@ -1,17 +1,17 @@
 # ── EsaSim block ──────────────────────────────────────────────────────
-# Humanoid (ws-humanoid-g1) · version 12 · worker block, Python: def run(ctx)
-# A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall
+# Humanoid (ws-humanoid-g1) · version 14 · worker block, Python: def run(ctx)
+# A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall; its policies export
 # Workspace: Gianluca De Novi's workspace · Author: Gianluca De Novi
 # Saved: 2026-12-09
 #
 # Inputs   ctx.inputs["id"] is a list of files: .path .name .size .read_text() .read_json()
 #   policy      Files (pt)                Policy · several · optional · Policies (.pt), walking and stand-up, of any robot: each run uses only those of the robot chosen (Walk: the newest of each kind)
 # Outputs  ctx.output("id", "name.ext") is the path to write; ctx.write_json / ctx.write_text
-#   policy      Files (pt)                Policy · humanoid_[h1_|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score)
+#   policy      Files (pt, onnx, torchscript, json) Policy · humanoid_[h1_|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score). With it, for a real robo
 #   curve       Table (csv)               Learning curve · training.csv (Learn to walk) or standup.csv (Learn to stand up)
 #   telemetry   Live telemetry            ctx.telemetry("channel", data) while it runs
 # Settings ctx.params["key"]
-#   mode        select    What to do = "Learn to walk" of Learn to walk | Learn to stand up | Walk
+#   mode        select    What to do = "Learn to walk" of Learn to walk | Learn to stand up | Walk | Export for a real robot
 #   robot       select    Robot = "Unitree G1" of Unitree G1 | Unitree H1 | Apptronik Apollo
 #   accelerator select    Run on = "auto" of auto | NVIDIA GPU | CPU
 #   terrain     select    Ground = "Flat floor" of Flat floor | Circuit | Playground
@@ -2558,10 +2558,46 @@ def walk_run(ctx):
     return {"minutes": minutes}
 
 
+def export_run(ctx):
+    """Export for a real robot: the newest policy of each kind (walking on the floor, walking the circuit, standing up)
+    of the robot chosen, or only the one named in Walking policy, to ONNX, TorchScript and JSON. Any machine, the CPU."""
+    import os
+    import torch
+    want = os.path.basename(str(ctx.params.get("policy_file") or "").strip())
+    picked = {}
+    files = [f for f in (ctx.inputs.get("policy") or []) if str(f.name).endswith(".pt")]
+    ctx.log("%d policies wired in; exporting those of the %s." % (len(files), ROBOTS[ROBOT]["name"]))
+    for f in files:
+        name = os.path.basename(str(f.name))
+        if want and name != want:
+            continue
+        try:
+            st = torch.load(f.path, map_location="cpu", weights_only=False)
+        except Exception as e:     # noqa: BLE001
+            ctx.log("Skipped %s: %s" % (name, e))
+            continue
+        if st.get("format") != FORMAT or (st.get("robot") or "g1") != ROBOT:
+            continue
+        kind = (st.get("task") or TASK) + " · " + (st.get("terrain") or "flat")
+        stamp = policy_stamp(f.path, name)
+        if kind not in picked or stamp > picked[kind][0]:
+            picked[kind] = (stamp, f, st, name)
+    if not picked:
+        raise RuntimeError("No policy of the %s wired in%s: run the learning flows first, or check Robot." % (ROBOTS[ROBOT]["name"], " named " + want if want else ""))
+    for i, (kind, (stamp, f, st, name)) in enumerate(sorted(picked.items())):
+        ctx.progress(100.0 * i / len(picked), "exporting " + name)
+        ctx.log("%s: %s (score %.0f%%, %.0f million steps of experience)" % (kind, name, float(st.get("score") or 0), int(st.get("steps") or 0) / 1e6))
+        export_policy(ctx, f.path, name)
+    ctx.progress(100, "%d policies exported" % len(picked))
+    return {"exported": len(picked), "robot": ROBOTS[ROBOT]["name"]}
+
+
 def run(ctx):
     import mujoco
     what = str(ctx.params.get("mode") or "Learn to walk").lower()
     use_robot(robot_id(ctx.params), mujoco)
+    if "export" in what:
+        return export_run(ctx)
     if what.startswith("walk"):
         return walk_run(ctx)
     if "stand" in what:

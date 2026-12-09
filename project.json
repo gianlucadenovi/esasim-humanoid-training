@@ -40,12 +40,18 @@
             "file": "blueprints/5-playground.json",
             "published_version": 3,
             "nodes": 7
+        },
+        {
+            "name": "6 · Export the policy",
+            "file": "blueprints/6-export-the-policy.json",
+            "published_version": 1,
+            "nodes": 2
         }
     ],
     "blocks": [
         {
             "id": "ws-humanoid-g1",
-            "version": 12,
+            "version": 14,
             "name": "Humanoid"
         }
     ]
