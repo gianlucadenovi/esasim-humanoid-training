@@ -176,7 +176,7 @@ An [EsaSim](https://esacode.com/) project of the workspace Gianluca De Novi's wo
 
 ### Workspace blocks it uses
 
-- [Humanoid](blocks/ws-humanoid-g1) · version 15
+- [Humanoid](blocks/ws-humanoid-g1) · version 17
 
 ### Assets
 
