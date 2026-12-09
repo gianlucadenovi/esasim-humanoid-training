@@ -6,7 +6,7 @@
     "name": "6 · Export the policy",
     "description": "The newest policies of the robot chosen, ready for a real robot: ONNX and TorchScript (raw observation in, joint targets out) and a JSON of their inputs and outputs. Any CPU, in seconds.",
     "published_version": 3,
-    "updated": "2026-12-09 04:16:13",
+    "updated": "2026-12-09 04:22:12",
     "graph": {
         "nodes": [
             {

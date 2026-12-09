@@ -1,17 +1,17 @@
 # ── EsaSim block ──────────────────────────────────────────────────────
-# Humanoid (ws-humanoid-g1) · version 17 · worker block, Python: def run(ctx)
-# A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall; its policies export
+# Humanoid (ws-humanoid-g1) · version 18 · worker block, Python: def run(ctx)
+# A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall
 # Workspace: Gianluca De Novi's workspace · Author: Gianluca De Novi
 # Saved: 2026-12-09
 #
 # Inputs   ctx.inputs["id"] is a list of files: .path .name .size .read_text() .read_json()
 #   policy      Files (pt)                Policy · several · optional · Policies (.pt), walking and stand-up, of any robot: each run uses only those of the robot chosen (Walk: the newest of each kind)
 # Outputs  ctx.output("id", "name.ext") is the path to write; ctx.write_json / ctx.write_text
-#   policy      Files (pt, onnx, torchscript, json) Policy · humanoid_[h1_|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score). With it, for a real robo
+#   policy      Files (pt)                Policy · humanoid_[h1_|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score)
 #   curve       Table (csv)               Learning curve · training.csv (Learn to walk) or standup.csv (Learn to stand up)
 #   telemetry   Live telemetry            ctx.telemetry("channel", data) while it runs
 # Settings ctx.params["key"]
-#   mode        select    What to do = "Learn to walk" of Learn to walk | Learn to stand up | Walk | Export for a real robot
+#   mode        select    What to do = "Learn to walk" of Learn to walk | Learn to stand up | Walk
 #   robot       select    Robot = "Unitree G1" of Unitree G1 | Unitree H1 | Apptronik Apollo
 #   accelerator select    Run on = "auto" of auto | NVIDIA GPU | CPU
 #   terrain     select    Ground = "Flat floor" of Flat floor | Circuit | Playground

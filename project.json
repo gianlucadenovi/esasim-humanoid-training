@@ -51,7 +51,7 @@
     "blocks": [
         {
             "id": "ws-humanoid-g1",
-            "version": 17,
+            "version": 18,
             "name": "Humanoid"
         }
     ]

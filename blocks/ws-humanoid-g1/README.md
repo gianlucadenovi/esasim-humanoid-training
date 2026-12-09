@@ -1,6 +1,6 @@
 # Humanoid
 
-A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall; its policies export
+A humanoid robot (Unitree G1, Unitree H1 or Apptronik Apollo) learns to walk in MuJoCo, thousands at once on a GPU, on a flat floor or round a circuit, and to get up after a fall
 
 A humanoid robot in MuJoCo (models from MuJoCo Menagerie): Robot sets which. Unitree G1 (the default; 1.3 m, 35 kg, 29 joints), Unitree H1 (1.8 m, 51 kg, 19 joints) or Apptronik Apollo (1.7 m, 81 kg, 32 joints). Each robot has its own policies: their file names say which (humanoid_walk_… is the G1's, humanoid_h1_walk_…, humanoid_apollo_standup_…), a run uses only the chosen robot's and leaves the others as they are, so switching robot loses nothing.
 
@@ -20,7 +20,7 @@ An [EsaSim](https://esacode.com/) blueprint block: it runs on a worker, in Pytho
 
 | | |
 |---|---|
-| Block | `ws-humanoid-g1` · version 17 |
+| Block | `ws-humanoid-g1` · version 18 |
 | Workspace | Gianluca De Novi's workspace |
 | Author | Gianluca De Novi |
 | Runs on | Any worker, NVIDIA GPU |
@@ -35,14 +35,14 @@ An [EsaSim](https://esacode.com/) blueprint block: it runs on a worker, in Pytho
 
 | Port | Type | Description |
 |---|---|---|
-| `policy` Policy | Files (pt, onnx, torchscript, json) | humanoid_[h1_\|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_\|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score). With it, for a real robo |
+| `policy` Policy | Files (pt) | humanoid_[h1_\|apollo_]walk_[circuit_]<date>_<NN>.pt or humanoid_[h1_\|apollo_]standup_<date>_<NN>.pt: the best policy (network, input scaling, optimizer, robot, ground, score) |
 | `curve` Learning curve | Table (csv) | training.csv (Learn to walk) or standup.csv (Learn to stand up) |
 
 ## Settings
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `mode` What to do | select | `"Learn to walk"` | Learn to walk: walking along its line at the speed asked. Learn to stand up: getting up from the floor after a fall (flat floor). Walk: live, with the newest policies. Export for a real robot: the newest policies of the robot chosen as ONNX, TorchScript and a JSON of their inputs and outputs (any CP |
+| `mode` What to do | select | `"Learn to walk"` | Learn to walk: walking along its line at the speed asked. Learn to stand up: getting up from the floor after a fall (flat floor). Walk: live, with the newest policies |
 | `robot` Robot | select | `"Unitree G1"` | G1: 1.3 m, 35 kg, 29 joints. H1: 1.8 m, 51 kg, 19 joints. Apollo: 1.7 m, 81 kg, 32 joints. Each learns and walks with its own policies only |
 | `accelerator` Run on | select | `"auto"` | auto: the NVIDIA GPU when there is one (MuJoCo Warp), else the CPU |
 | `terrain` Ground | select | `"Flat floor"` | Circuit: rough ground, slopes, tiles, ice and stairs round a rectangle. Playground (Walk): sand, water, gravel, stones, curbs, ice and steps, driven by hand |
@@ -55,7 +55,7 @@ An [EsaSim](https://esacode.com/) blueprint block: it runs on a worker, in Pytho
 | `training` Training | select | `"Continue"` | Continue: carry on from this robot's policy with the most experience (wired in, or checkpoints stopped runs left on this machine), with its optimizer; Start over: learn from nothing |
 | `speed` Walking speed (m/s) | number | `0.6` | Walk: the speed it starts at (the view's slider changes it) |
 | `heading` Heading (degrees) | number | `0` | Walk: on the circuit, beyond ±90° it goes round the other way (clockwise); on the flat floor, the way it walks |
-| `policy_file` Walking policy | text | `""` | Walk: which of this robot's walking policies wired in to use (empty: the newest). Export: only this one (empty: the newest of each kind) |
+| `policy_file` Walking policy | text | `""` | Walk: which of this robot's walking policies wired in to use (empty: the newest) |
 | `after_fall` After a fall | select | `"Get up on its own"` | Walk: with a stand-up policy wired in, it gets up on its own (put back on its feet if still down after 10 s); else, or with Put back on its feet, it is set on its feet 3 s later |
 
 ## Use it in EsaSim
